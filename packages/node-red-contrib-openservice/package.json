@@ -1,6 +1,6 @@
 {
   "name": "@openinc/node-red-contrib-openservice",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Node-RED nodes for open.SERVICE: create and update tickets, maintenance plans and executions — plus clearly marked demo-data generators",
   "author": "open.INC GmbH",
   "contributors": [
