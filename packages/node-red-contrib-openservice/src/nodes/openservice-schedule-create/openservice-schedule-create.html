@@ -1,0 +1,104 @@
+<script type="text/javascript" src="resources/@openinc/node-red-contrib-openservice/openservice-editor.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType("openservice-schedule-create", {
+    category: "open.SERVICE",
+    color: "#a6d47f",
+    defaults: {"name": {"value": ""}, "server": {"value": "", "type": "openinc-parse-config", "required": true}, "tenant": {"value": ""}, "actingUser": {"value": ""}, "template": {"value": ""}, "equipment": {"value": ""}, "title": {"value": ""}, "dueInDays": {"value": ""}, "origin": {"value": ""}, "unique": {"value": false}, "calendarSync": {"value": true}},
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-calendar-plus-o",
+    paletteLabel: "Wartungsplan anlegen",
+    label: function () {
+      return this.name || "Wartungsplan anlegen";
+    },
+    labelStyle: function () {
+      return this.name ? "node_label_italic" : "";
+    },
+    oneditprepare: function () {
+        OpenServiceEditor.picker("tenant", "tenant", {"tenantScoped": false});
+        OpenServiceEditor.picker("actingUser", "user", {});
+        OpenServiceEditor.picker("template", "template", {});
+        OpenServiceEditor.picker("equipment", "equipment", {});
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="openservice-schedule-create">
+<div class="form-row">
+  <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+  <input type="text" id="node-input-name" placeholder="Name" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-server"><i class="fa fa-server"></i> Verbindung</label>
+  <input type="text" id="node-input-server">
+  <div class="form-tips">Parse-Verbindung aus <code>@openinc/node-red-contrib-openinc-parse</code>. Für die Auswahllisten muss sie deployt sein.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-tenant"><i class="fa fa-building"></i> Mandant</label>
+  <input type="text" id="node-input-tenant" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key. Mit Session-Token gilt immer der Mandant des Benutzers.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-actingUser"><i class="fa fa-user"></i> Handelnder Benutzer</label>
+  <input type="text" id="node-input-actingUser" style="width:70%">
+  <div class="form-tips">Nur mit Master-Key: wird als Ersteller, Kommentar-Autor bzw. Durchführender eingetragen.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-template"><i class="fa fa-clipboard"></i> Vorlage</label>
+  <input type="text" id="node-input-template" style="width:70%">
+  <div class="form-tips">Schritte, Rhythmus, Benachrichtigungen und Rollen werden kopiert.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-equipment"><i class="fa fa-cogs"></i> Maschine</label>
+  <input type="text" id="node-input-equipment" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-title"><i class="fa fa-header"></i> Titel</label>
+  <input type="text" id="node-input-title" style="width:70%" placeholder="leer = Titel der Vorlage">
+</div>
+<div class="form-row">
+  <label for="node-input-dueInDays"><i class="fa fa-clock-o"></i> Einmalig fällig in (Tagen)</label>
+  <input type="number" id="node-input-dueInDays" style="width:70%" placeholder="leer = Rhythmus der Vorlage">
+</div>
+<div class="form-row">
+  <label for="node-input-origin"><i class="fa fa-tag"></i> Herkunft (origin)</label>
+  <input type="text" id="node-input-origin" style="width:70%" placeholder="automation:node-red:&lt;kennung&gt;">
+</div>
+<div class="form-row">
+  <label>&nbsp;</label>
+  <input type="checkbox" id="node-input-unique" style="display:inline-block;width:auto;vertical-align:top">
+  <label for="node-input-unique" style="width:auto"><i class="fa fa-clone"></i> Nur ein offener Plan je Herkunft</label>
+</div>
+<div class="form-row">
+  <label>&nbsp;</label>
+  <input type="checkbox" id="node-input-calendarSync" style="display:inline-block;width:auto;vertical-align:top">
+  <label for="node-input-calendarSync" style="width:auto"><i class="fa fa-calendar"></i> In Outlook-Kalender synchronisieren</label>
+</div>
+</script>
+
+<script type="text/html" data-help-name="openservice-schedule-create">
+<p>Legt einen <b>open.SERVICE-Wartungsplan</b> an
+(<code>openinc-openservice-create-schedule</code>) — einmalig oder wiederkehrend,
+optional aus einer Vorlage.</p>
+<h3>Wann?</h3>
+<ol>
+ <li><code>payload.cadence</code> — Rhythmus wie im Editor
+ (<code>{ kind: "rrule", rrule, dtstart, timezone }</code>)</li>
+ <li><code>payload.due</code> oder <i>Einmalig fällig in</i> — ein einzelner Termin</li>
+ <li>Rhythmus der Vorlage ab <code>payload.startAt</code> (Standard: jetzt)</li>
+</ol>
+<h3>Eingang</h3>
+<dl class="message-properties">
+ <dt class="optional">payload <span class="property-type">object</span></dt>
+ <dd>Überschreibt die Einstellungen; außerdem <code>steps</code>,
+ <code>description</code>, <code>color</code>, <code>leadDays</code>,
+ <code>graceDays</code>, <code>escalationAfterDays</code>,
+ <code>assignedUserIds</code>, <code>assignedRoleIds</code>, <code>asset</code>,
+ <code>timezone</code> (Standard <code>Europe/Berlin</code>).</dd>
+</dl>
+<h3>Ausgang</h3>
+<dl class="message-properties">
+ <dt>payload <span class="property-type">object</span></dt>
+ <dd><code>{ scheduleId, created, origin, due, equipmentId, templateId }</code></dd>
+</dl>
+</script>

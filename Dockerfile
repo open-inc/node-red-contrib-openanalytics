@@ -30,6 +30,7 @@ WORKDIR /build
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY packages/node-red-contrib-openware/package.json ./packages/node-red-contrib-openware/package.json
 COPY packages/node-red-contrib-openinc-parse/package.json ./packages/node-red-contrib-openinc-parse/package.json
+COPY packages/node-red-contrib-openservice/package.json ./packages/node-red-contrib-openservice/package.json
 RUN pnpm install --frozen-lockfile
 
 # Build all workspace packages
@@ -67,7 +68,7 @@ EOF
 RUN npm install --omit=dev --install-links \
       /build/packages/node-red-contrib-openware \
       /build/packages/node-red-contrib-openinc-parse \
-      @openinc/node-red-contrib-openservice \
+      /build/packages/node-red-contrib-openservice \
   && npm cache clean --force
 
 # Defaults the entrypoint copies into an empty /data on first start.

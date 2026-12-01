@@ -1,0 +1,130 @@
+<script type="text/javascript" src="resources/@openinc/node-red-contrib-openservice/openservice-editor.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType("openservice-ticket-create", {
+    category: "open.SERVICE",
+    color: "#a6d47f",
+    defaults: {"name": {"value": ""}, "server": {"value": "", "type": "openinc-parse-config", "required": true}, "tenant": {"value": ""}, "actingUser": {"value": ""}, "formConfig": {"value": ""}, "title": {"value": ""}, "description": {"value": ""}, "equipment": {"value": ""}, "project": {"value": ""}, "statusCategory": {"value": ""}, "priority": {"value": ""}, "assignedUsers": {"value": ""}, "origin": {"value": ""}, "unique": {"value": false}},
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-ticket",
+    paletteLabel: "Ticket anlegen",
+    label: function () {
+      return this.name || "Ticket anlegen";
+    },
+    labelStyle: function () {
+      return this.name ? "node_label_italic" : "";
+    },
+    oneditprepare: function () {
+        OpenServiceEditor.picker("tenant", "tenant", {"tenantScoped": false});
+        OpenServiceEditor.picker("actingUser", "user", {});
+        OpenServiceEditor.picker("formConfig", "formConfig", {});
+        OpenServiceEditor.picker("equipment", "equipment", {});
+        OpenServiceEditor.picker("project", "project", {});
+        OpenServiceEditor.picker("assignedUsers", "user", {"multiple": true});
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="openservice-ticket-create">
+<div class="form-row">
+  <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+  <input type="text" id="node-input-name" placeholder="Name" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-server"><i class="fa fa-server"></i> Verbindung</label>
+  <input type="text" id="node-input-server">
+  <div class="form-tips">Parse-Verbindung aus <code>@openinc/node-red-contrib-openinc-parse</code>. Für die Auswahllisten muss sie deployt sein.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-tenant"><i class="fa fa-building"></i> Mandant</label>
+  <input type="text" id="node-input-tenant" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key. Mit Session-Token gilt immer der Mandant des Benutzers.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-actingUser"><i class="fa fa-user"></i> Handelnder Benutzer</label>
+  <input type="text" id="node-input-actingUser" style="width:70%">
+  <div class="form-tips">Nur mit Master-Key: wird als Ersteller, Kommentar-Autor bzw. Durchführender eingetragen.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-formConfig"><i class="fa fa-list-alt"></i> Ticketformular</label>
+  <input type="text" id="node-input-formConfig" style="width:70%">
+  <div class="form-tips">Vorbelegungen und Regeln des Formulars gelten. Leer = Formular, das für den Benutzer gilt.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-title"><i class="fa fa-header"></i> Titel</label>
+  <input type="text" id="node-input-title" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-description"><i class="fa fa-align-left"></i> Beschreibung</label>
+  <textarea id="node-input-description" rows="3" style="width:70%"></textarea>
+</div>
+<div class="form-row">
+  <label for="node-input-equipment"><i class="fa fa-cogs"></i> Maschine</label>
+  <input type="text" id="node-input-equipment" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-project"><i class="fa fa-folder"></i> Projekt</label>
+  <input type="text" id="node-input-project" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-statusCategory"><i class="fa fa-flag"></i> Status</label>
+  <select id="node-input-statusCategory" style="width:70%"><option value="">— Standard —</option><option value="inbox">Eingang (inbox)</option><option value="backlog">Backlog</option><option value="active">In Bearbeitung (active)</option><option value="pending">Wartend (pending)</option><option value="done">Erledigt (done)</option><option value="cancelled">Verworfen (cancelled)</option></select>
+</div>
+<div class="form-row">
+  <label for="node-input-priority"><i class="fa fa-exclamation"></i> Priorität</label>
+  <input type="number" id="node-input-priority" style="width:70%" placeholder="0–100">
+</div>
+<div class="form-row">
+  <label for="node-input-assignedUsers"><i class="fa fa-users"></i> Zuständig</label>
+  <input type="text" id="node-input-assignedUsers" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-origin"><i class="fa fa-tag"></i> Herkunft (origin)</label>
+  <input type="text" id="node-input-origin" style="width:70%" placeholder="automation:node-red:&lt;kennung&gt;">
+</div>
+<div class="form-row">
+  <label>&nbsp;</label>
+  <input type="checkbox" id="node-input-unique" style="display:inline-block;width:auto;vertical-align:top">
+  <label for="node-input-unique" style="width:auto"><i class="fa fa-clone"></i> Nur ein offenes Ticket je Herkunft</label>
+</div>
+</script>
+
+<script type="text/html" data-help-name="openservice-ticket-create">
+<p>Legt ein <b>open.SERVICE-Ticket</b> an — über die Cloud Function
+<code>openinc-openservice-create-ticket</code> des Parse-Servers, also genau wie
+das Anlegeformular: mit Vorbelegungen und Regeln des Ticketformulars, laufender
+Nummer, Berechtigungen und Benachrichtigungen.</p>
+<h3>Eingang</h3>
+<dl class="message-properties">
+ <dt class="optional">payload <span class="property-type">object</span></dt>
+ <dd>Überschreibt jede Einstellung und kann alle weiteren Parameter tragen:
+ <code>title</code>, <code>description</code>, <code>equipmentId</code>,
+ <code>projectId</code>, <code>statusId</code>/<code>statusCategory</code>,
+ <code>priority</code>, <code>assignedUserIds</code>, <code>assignedRoleIds</code>,
+ <code>tagIds</code>, <code>startDate</code>, <code>dueDate</code>,
+ <code>failureStart</code>, <code>failureEnd</code> (Ausfall, speist MTBF/MTTR),
+ <code>downtime</code>, <code>estimatedDuration</code>, <code>actualDuration</code>
+ (Minuten), <code>ticket</code> (Werte im Format des Ticketformulars),
+ <code>sourceTags</code>, <code>origin</code>, <code>unique</code>.</dd>
+ <dt class="optional">tenantId / actingUserId <span class="property-type">string</span></dt>
+ <dd>Überschreiben Mandant bzw. handelnden Benutzer.</dd>
+</dl>
+<h3>Ausgang</h3>
+<dl class="message-properties">
+ <dt>payload <span class="property-type">object</span></dt>
+ <dd><code>{ ticketId, created, origin, equipmentId, number }</code> —
+ <code>created: false</code>, wenn <i>Nur ein offenes Ticket je Herkunft</i> ein
+ offenes Ticket gefunden hat.</dd>
+ <dt>ticketId <span class="property-type">string</span></dt><dd></dd>
+</dl>
+<h3>Herkunft</h3>
+<p>Konvention <code>automation:node-red:&lt;kennung&gt;</code>. Das Frontend zeigt
+solche Tickets als „Automatisch erzeugt von Node-RED“; mit der Herkunft findet
+<i>Ticket aktualisieren</i> das Ticket ohne gespeicherte Id wieder.</p>
+<h3>Verbindung</h3>
+<p>Nutzt die <code>openinc-parse-config</code> aus
+<code>@openinc/node-red-contrib-openinc-parse</code>. Für Produktion empfohlen:
+Session-Token eines technischen Benutzers mit passender Rolle — dann prüft der
+Server Rechte wie im Frontend. Mit Master-Key schreibt der Server als er selbst;
+dann Mandant wählen.</p>
+</script>

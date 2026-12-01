@@ -1,0 +1,76 @@
+<script type="text/javascript" src="resources/@openinc/node-red-contrib-openservice/openservice-editor.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType("openservice-ticket-update", {
+    category: "open.SERVICE",
+    color: "#a6d47f",
+    defaults: {"name": {"value": ""}, "server": {"value": "", "type": "openinc-parse-config", "required": true}, "tenant": {"value": ""}, "actingUser": {"value": ""}, "statusCategory": {"value": ""}, "comment": {"value": ""}},
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-pencil",
+    paletteLabel: "Ticket ändern",
+    label: function () {
+      return this.name || "Ticket ändern";
+    },
+    labelStyle: function () {
+      return this.name ? "node_label_italic" : "";
+    },
+    oneditprepare: function () {
+        OpenServiceEditor.picker("tenant", "tenant", {"tenantScoped": false});
+        OpenServiceEditor.picker("actingUser", "user", {});
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="openservice-ticket-update">
+<div class="form-row">
+  <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+  <input type="text" id="node-input-name" placeholder="Name" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-server"><i class="fa fa-server"></i> Verbindung</label>
+  <input type="text" id="node-input-server">
+  <div class="form-tips">Parse-Verbindung aus <code>@openinc/node-red-contrib-openinc-parse</code>. Für die Auswahllisten muss sie deployt sein.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-tenant"><i class="fa fa-building"></i> Mandant</label>
+  <input type="text" id="node-input-tenant" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key. Mit Session-Token gilt immer der Mandant des Benutzers.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-actingUser"><i class="fa fa-user"></i> Handelnder Benutzer</label>
+  <input type="text" id="node-input-actingUser" style="width:70%">
+  <div class="form-tips">Nur mit Master-Key: wird als Ersteller, Kommentar-Autor bzw. Durchführender eingetragen.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-statusCategory"><i class="fa fa-flag"></i> Status setzen</label>
+  <select id="node-input-statusCategory" style="width:70%"><option value="">— Standard —</option><option value="inbox">Eingang (inbox)</option><option value="backlog">Backlog</option><option value="active">In Bearbeitung (active)</option><option value="pending">Wartend (pending)</option><option value="done">Erledigt (done)</option><option value="cancelled">Verworfen (cancelled)</option></select>
+</div>
+<div class="form-row">
+  <label for="node-input-comment"><i class="fa fa-comment"></i> Kommentar</label>
+  <textarea id="node-input-comment" rows="3" style="width:70%"></textarea>
+</div>
+</script>
+
+<script type="text/html" data-help-name="openservice-ticket-update">
+<p>Ändert ein <b>open.SERVICE-Ticket</b> (<code>openinc-openservice-update-ticket</code>):
+Status, Felder, Ausfallfenster, Zuweisungen und/oder ein Kommentar im Ticket-Chat.
+Mit Session-Token entscheidet die ACL des Tickets wie auf der Detailseite.</p>
+<h3>Eingang</h3>
+<dl class="message-properties">
+ <dt>payload.ticketId / msg.ticketId <span class="property-type">string</span></dt>
+ <dd>Das Ticket. Alternativ <code>payload.origin</code>: das neueste <i>offene</i>
+ Ticket dieser Herkunft.</dd>
+ <dt class="optional">payload <span class="property-type">object</span></dt>
+ <dd>Nur Übergebenes wird geändert, <code>null</code> leert ein Feld:
+ <code>statusId</code>/<code>statusCategory</code>, <code>title</code>,
+ <code>description</code>, <code>appendDescription</code>, <code>priority</code>,
+ <code>projectId</code>, <code>equipmentId</code>, <code>assignedUserIds</code>,
+ <code>assignedRoleIds</code>, <code>tagIds</code>, Datumswerte, Dauern,
+ <code>comment</code>, <code>authorName</code>.</dd>
+</dl>
+<h3>Ausgang</h3>
+<dl class="message-properties">
+ <dt>payload <span class="property-type">object</span></dt>
+ <dd><code>{ ticketId, changed, commentId, statusId }</code></dd>
+</dl>
+</script>

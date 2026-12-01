@@ -1,0 +1,75 @@
+{
+  "name": "@openinc/node-red-contrib-openservice",
+  "version": "1.0.2",
+  "description": "Node-RED nodes for open.SERVICE: create and update tickets, maintenance plans and executions — plus clearly marked demo-data generators",
+  "author": "open.INC GmbH",
+  "contributors": [
+    "open.INC GmbH"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "node-red",
+    "open.INC",
+    "open.SERVICE",
+    "openservice",
+    "maintenance",
+    "parse-server"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/open-inc/node-red-contrib-openservice.git"
+  },
+  "homepage": "https://github.com/open-inc/node-red-contrib-openservice#readme",
+  "bugs": {
+    "url": "https://github.com/open-inc/node-red-contrib-openservice/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "dist",
+    "resources",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "openservice-ticket-create": "./dist/nodes/openservice-ticket-create/openservice-ticket-create.js",
+      "openservice-ticket-update": "./dist/nodes/openservice-ticket-update/openservice-ticket-update.js",
+      "openservice-schedule-create": "./dist/nodes/openservice-schedule-create/openservice-schedule-create.js",
+      "openservice-execution-record": "./dist/nodes/openservice-execution-record/openservice-execution-record.js",
+      "openservice-demo-setup": "./dist/nodes/openservice-demo-setup/openservice-demo-setup.js",
+      "openservice-demo-tickets": "./dist/nodes/openservice-demo-tickets/openservice-demo-tickets.js",
+      "openservice-demo-maintenance": "./dist/nodes/openservice-demo-maintenance/openservice-demo-maintenance.js"
+    }
+  },
+  "dependencies": {
+    "@openinc/node-red-contrib-openinc-parse": ">=0.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "@types/node-red": "^1.3.5",
+    "node-red": "^4.1.18",
+    "node-red-node-test-helper": "^0.3.6",
+    "prettier": "^3.5.3",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3"
+  },
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "format": "prettier --write \"**/*.{ts,mjs,js,json,md}\"",
+    "lint": "prettier --check \"**/*.{ts,mjs,js,json,md}\"",
+    "pack": "npm run build && npm pack"
+  },
+  "prettier": {
+    "printWidth": 80
+  }
+}

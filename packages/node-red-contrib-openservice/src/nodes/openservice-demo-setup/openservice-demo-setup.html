@@ -1,0 +1,77 @@
+<script type="text/javascript" src="resources/@openinc/node-red-contrib-openservice/openservice-editor.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType("openservice-demo-setup", {
+    category: "open.SERVICE Demo",
+    color: "#f0a830",
+    defaults: {"name": {"value": ""}, "server": {"value": "", "type": "openinc-parse-config", "required": true}, "tenant": {"value": ""}, "plantSource": {"value": ""}, "owner": {"value": ""}, "technicians": {"value": ""}},
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-flask",
+    paletteLabel: "DEMO Stammdaten",
+    label: function () {
+      return this.name || "DEMO: Stammdaten anlegen";
+    },
+    labelStyle: function () {
+      return this.name ? "node_label_italic" : "";
+    },
+    oneditprepare: function () {
+        OpenServiceEditor.picker("tenant", "tenant", {"tenantScoped": false});
+        OpenServiceEditor.picker("plantSource", "source", {});
+        OpenServiceEditor.picker("owner", "user", {});
+        OpenServiceEditor.picker("technicians", "user", {"multiple": true});
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="openservice-demo-setup">
+<div class="form-row">
+  <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+  <input type="text" id="node-input-name" placeholder="Name" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-server"><i class="fa fa-server"></i> Verbindung</label>
+  <input type="text" id="node-input-server">
+  <div class="form-tips">Parse-Verbindung aus <code>@openinc/node-red-contrib-openinc-parse</code>. Für die Auswahllisten muss sie deployt sein.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-tenant"><i class="fa fa-building"></i> Mandant</label>
+  <input type="text" id="node-input-tenant" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key. Mit Session-Token gilt immer der Mandant des Benutzers.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-plantSource"><i class="fa fa-sitemap"></i> Quelle des Werks</label>
+  <input type="text" id="node-input-plantSource" style="width:70%">
+  <div class="form-tips">Source-Tag der Demo-Sensorik. Die Maschinen erben ihn — dann rechnet der KPI-Job MTBF/MTTR.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-owner"><i class="fa fa-user"></i> Verantwortlich</label>
+  <input type="text" id="node-input-owner" style="width:70%">
+  <div class="form-tips">Projektleiter und Besitzer der Wartungspläne (Master-Key: Pflicht für sichtbare Pläne).</div>
+</div>
+<div class="form-row">
+  <label for="node-input-technicians"><i class="fa fa-users"></i> Techniker</label>
+  <input type="text" id="node-input-technicians" style="width:70%">
+  <div class="form-tips">Werden den Wartungsplänen zugewiesen.</div>
+</div>
+</script>
+
+<script type="text/html" data-help-name="openservice-demo-setup">
+<p style="padding:6px;border-left:4px solid #f0a830;background:#fff7e6">
+<b>Erzeugt Demodaten.</b> Nur für Demo-Instanzen — nicht in einem produktiven
+Mandanten verwenden. Alles, was dieser Node anlegt, trägt die Herkunft
+<code>automation:demo:…</code> und wird im Frontend als „Demodaten“ markiert.</p>
+
+<p>Legt im gewählten Mandanten die <b>Stammdaten der Demo</b> an:
+Status (nur fehlende Kategorien), Tags, drei Projekte, ein Werk mit Hallen und
+sieben Maschinen, vier Wartungsvorlagen und acht wiederkehrende Wartungspläne.</p>
+<p><b>Idempotent:</b> Ein zweiter Lauf legt nichts doppelt an — Stammdaten
+werden über ihre Bezeichnung im Mandanten gefunden, Pläne über ihre Herkunft.
+Einfach beim Start einmal auslösen (Inject „beim Start“).</p>
+<p>Die Simulations-Nodes rufen das bei Bedarf selbst auf; dieser Node ist der
+explizite Weg, z. B. um nach einer Bereinigung neu aufzusetzen.</p>
+<h3>Ausgang</h3>
+<dl class="message-properties">
+ <dt>payload <span class="property-type">object</span></dt>
+ <dd>Ids aller Demo-Stammdaten und was neu angelegt wurde.</dd>
+</dl>
+</script>

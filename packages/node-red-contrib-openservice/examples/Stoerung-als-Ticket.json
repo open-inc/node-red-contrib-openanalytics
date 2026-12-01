@@ -1,0 +1,120 @@
+[
+  {
+    "id": "prod-tab",
+    "type": "tab",
+    "label": "open.SERVICE Integration"
+  },
+  {
+    "id": "prod-cfg",
+    "type": "openinc-parse-config",
+    "name": "open.SERVICE (technischer Benutzer)",
+    "serverUrl": "https://instanz.example.com/parse",
+    "liveQueryUrl": "",
+    "appId": "",
+    "useMasterKey": false,
+    "schema": ""
+  },
+  {
+    "id": "prod-comment",
+    "type": "comment",
+    "z": "prod-tab",
+    "name": "Störung aus einer Maschinensteuerung → Ticket; Rückmeldung → Kommentar + Erledigt",
+    "info": "Verbindung mit dem Session-Token eines technischen Benutzers (Rolle mit ticket_create). Die Herkunft identifiziert das Ticket — Ticket ändern findet es darüber wieder.",
+    "x": 420,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "prod-in",
+    "type": "inject",
+    "z": "prod-tab",
+    "name": "Störung Linie 2",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "",
+    "topic": "",
+    "payload": "{\"title\":\"Linie 2: Not-Aus ausgelöst\",\"description\":\"Gemeldet von der SPS.\",\"failureStart\":\"2026-11-19T08:15:00Z\",\"origin\":\"automation:node-red:linie2:notaus\",\"unique\":true}",
+    "payloadType": "json",
+    "x": 150,
+    "y": 100,
+    "wires": [["prod-create"]]
+  },
+  {
+    "id": "prod-create",
+    "type": "openservice-ticket-create",
+    "z": "prod-tab",
+    "name": "",
+    "server": "prod-cfg",
+    "tenant": "",
+    "actingUser": "",
+    "formConfig": "",
+    "title": "",
+    "description": "",
+    "equipment": "",
+    "project": "",
+    "statusCategory": "",
+    "priority": "",
+    "assignedUsers": "",
+    "origin": "",
+    "unique": false,
+    "x": 380,
+    "y": 100,
+    "wires": [["prod-debug"]]
+  },
+  {
+    "id": "prod-done",
+    "type": "inject",
+    "z": "prod-tab",
+    "name": "Linie 2 läuft wieder",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "",
+    "topic": "",
+    "payload": "{\"origin\":\"automation:node-red:linie2:notaus\",\"statusCategory\":\"done\",\"failureEnd\":\"2026-11-19T09:05:00Z\",\"comment\":\"SPS meldet: Linie 2 läuft wieder.\"}",
+    "payloadType": "json",
+    "x": 160,
+    "y": 180,
+    "wires": [["prod-update"]]
+  },
+  {
+    "id": "prod-update",
+    "type": "openservice-ticket-update",
+    "z": "prod-tab",
+    "name": "",
+    "server": "prod-cfg",
+    "tenant": "",
+    "actingUser": "",
+    "statusCategory": "",
+    "comment": "",
+    "x": 380,
+    "y": 180,
+    "wires": [["prod-debug"]]
+  },
+  {
+    "id": "prod-debug",
+    "type": "debug",
+    "z": "prod-tab",
+    "name": "",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 610,
+    "y": 140,
+    "wires": []
+  }
+]

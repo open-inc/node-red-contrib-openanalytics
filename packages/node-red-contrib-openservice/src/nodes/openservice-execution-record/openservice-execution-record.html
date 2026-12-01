@@ -1,0 +1,74 @@
+<script type="text/javascript" src="resources/@openinc/node-red-contrib-openservice/openservice-editor.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType("openservice-execution-record", {
+    category: "open.SERVICE",
+    color: "#a6d47f",
+    defaults: {"name": {"value": ""}, "server": {"value": "", "type": "openinc-parse-config", "required": true}, "tenant": {"value": ""}, "actingUser": {"value": ""}, "schedule": {"value": ""}, "description": {"value": ""}},
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-check-square-o",
+    paletteLabel: "Wartung erfassen",
+    label: function () {
+      return this.name || "Wartung erfassen";
+    },
+    labelStyle: function () {
+      return this.name ? "node_label_italic" : "";
+    },
+    oneditprepare: function () {
+        OpenServiceEditor.picker("tenant", "tenant", {"tenantScoped": false});
+        OpenServiceEditor.picker("actingUser", "user", {});
+        OpenServiceEditor.picker("schedule", "schedule", {});
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="openservice-execution-record">
+<div class="form-row">
+  <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+  <input type="text" id="node-input-name" placeholder="Name" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-server"><i class="fa fa-server"></i> Verbindung</label>
+  <input type="text" id="node-input-server">
+  <div class="form-tips">Parse-Verbindung aus <code>@openinc/node-red-contrib-openinc-parse</code>. Für die Auswahllisten muss sie deployt sein.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-tenant"><i class="fa fa-building"></i> Mandant</label>
+  <input type="text" id="node-input-tenant" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key. Mit Session-Token gilt immer der Mandant des Benutzers.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-actingUser"><i class="fa fa-user"></i> Durchgeführt von</label>
+  <input type="text" id="node-input-actingUser" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key: ein abgeschlossenes Protokoll braucht immer eine Person.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-schedule"><i class="fa fa-calendar"></i> Wartungsplan</label>
+  <input type="text" id="node-input-schedule" style="width:70%">
+  <div class="form-tips">Leer = aus msg.scheduleId / payload.scheduleId / payload.scheduleOrigin.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-description"><i class="fa fa-align-left"></i> Bemerkung</label>
+  <textarea id="node-input-description" rows="3" style="width:70%"></textarea>
+</div>
+</script>
+
+<script type="text/html" data-help-name="openservice-execution-record">
+<p>Erfasst eine <b>durchgeführte Wartung</b>
+(<code>openinc-openservice-record-execution</code>) — das Protokoll, das der
+Durchführungs-Runner beim Abzeichnen schreibt.</p>
+<h3>Eingang</h3>
+<dl class="message-properties">
+ <dt class="optional">payload <span class="property-type">object</span></dt>
+ <dd><code>scheduleId</code> oder <code>scheduleOrigin</code> (bzw.
+ <code>equipmentId</code> + <code>title</code> für eine direkte Wartung),
+ <code>occurrence</code> (der Termin, den die Durchführung erledigt),
+ <code>completedAt</code> (Standard: jetzt), <code>stepResults</code> (Standard:
+ alle Schritte erledigt), <code>complete: false</code> (nur eröffnen).</dd>
+</dl>
+<h3>Ausgang</h3>
+<dl class="message-properties">
+ <dt>payload <span class="property-type">object</span></dt>
+ <dd><code>{ executionId, scheduleId, completedAt }</code></dd>
+</dl>
+</script>
