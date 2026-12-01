@@ -11,3 +11,10 @@ overrides:
   axios: "^1.18.0"
   # body-parser <1.20.6 (via express) DoS; kept on the 1.x line for express 4.
   body-parser: "^1.20.6"
+# node-red 4.x does not declare @node-red/registry, but node-red-node-test-helper
+# loads it as a sibling of @node-red/runtime. npm hoists it; pnpm does not, so
+# declare it for node-red explicitly.
+packageExtensions:
+  node-red:
+    dependencies:
+      "@node-red/registry": "4.1.18"

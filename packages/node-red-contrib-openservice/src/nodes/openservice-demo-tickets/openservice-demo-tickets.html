@@ -1,0 +1,99 @@
+<script type="text/javascript" src="resources/@openinc/node-red-contrib-openservice/openservice-editor.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType("openservice-demo-tickets", {
+    category: "open.SERVICE Demo",
+    color: "#f0a830",
+    defaults: {"name": {"value": ""}, "server": {"value": "", "type": "openinc-parse-config", "required": true}, "tenant": {"value": ""}, "reporters": {"value": ""}, "technicians": {"value": ""}, "newTicketChance": {"value": "15"}, "progressChance": {"value": "20"}, "maxOpen": {"value": "15"}, "maxChanges": {"value": "3"}, "workingHoursOnly": {"value": true}},
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-flask",
+    paletteLabel: "DEMO Tickets",
+    label: function () {
+      return this.name || "DEMO: Ticket-Simulation";
+    },
+    labelStyle: function () {
+      return this.name ? "node_label_italic" : "";
+    },
+    oneditprepare: function () {
+        OpenServiceEditor.picker("tenant", "tenant", {"tenantScoped": false});
+        OpenServiceEditor.picker("reporters", "user", {"multiple": true});
+        OpenServiceEditor.picker("technicians", "user", {"multiple": true});
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="openservice-demo-tickets">
+<div class="form-row">
+  <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+  <input type="text" id="node-input-name" placeholder="Name" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-server"><i class="fa fa-server"></i> Verbindung</label>
+  <input type="text" id="node-input-server">
+  <div class="form-tips">Parse-Verbindung aus <code>@openinc/node-red-contrib-openinc-parse</code>. Für die Auswahllisten muss sie deployt sein.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-tenant"><i class="fa fa-building"></i> Mandant</label>
+  <input type="text" id="node-input-tenant" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key. Mit Session-Token gilt immer der Mandant des Benutzers.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-reporters"><i class="fa fa-user"></i> Melder</label>
+  <input type="text" id="node-input-reporters" style="width:70%">
+  <div class="form-tips">Wer Tickets meldet (Ersteller). Leer = ohne Ersteller.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-technicians"><i class="fa fa-users"></i> Techniker</label>
+  <input type="text" id="node-input-technicians" style="width:70%">
+  <div class="form-tips">Wer Tickets bearbeitet, kommentiert und schließt.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-newTicketChance"><i class="fa fa-plus"></i> Neues Ticket je Takt (%)</label>
+  <input type="number" id="node-input-newTicketChance" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-progressChance"><i class="fa fa-step-forward"></i> Fortschritt je offenem Ticket (%)</label>
+  <input type="number" id="node-input-progressChance" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-maxOpen"><i class="fa fa-inbox"></i> Höchstens offene Tickets</label>
+  <input type="number" id="node-input-maxOpen" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-maxChanges"><i class="fa fa-tachometer"></i> Höchstens Änderungen je Takt</label>
+  <input type="number" id="node-input-maxChanges" style="width:70%">
+</div>
+<div class="form-row">
+  <label>&nbsp;</label>
+  <input type="checkbox" id="node-input-workingHoursOnly" style="display:inline-block;width:auto;vertical-align:top">
+  <label for="node-input-workingHoursOnly" style="width:auto"><i class="fa fa-clock-o"></i> Nur Mo–Fr, 6–22 Uhr</label>
+</div>
+</script>
+
+<script type="text/html" data-help-name="openservice-demo-tickets">
+<p style="padding:6px;border-left:4px solid #f0a830;background:#fff7e6">
+<b>Erzeugt Demodaten.</b> Nur für Demo-Instanzen — nicht in einem produktiven
+Mandanten verwenden. Alles, was dieser Node anlegt, trägt die Herkunft
+<code>automation:demo:…</code> und wird im Frontend als „Demodaten“ markiert.</p>
+
+<p>Simuliert den <b>Ticket-Alltag einer Instandhaltung</b>. Jede eingehende
+Nachricht ist ein <b>Takt</b> — z. B. ein Inject alle 10 Minuten. Pro Takt:</p>
+<ul>
+ <li>mit der eingestellten Wahrscheinlichkeit ein <b>neues Ticket</b> aus einem
+ Katalog realistischer Störungen, Wartungs- und Prüfaufgaben — Störungen mit
+ Ausfallbeginn, damit MTBF/MTTR entstehen;</li>
+ <li>für offene Demo-Tickets <b>Fortschritt</b>: Eingang → In Bearbeitung
+ (zugewiesen, Kommentar) → ggf. Wartend (Ersatzteil) → Erledigt (Lösung als
+ Kommentar, Ausfallende, Reparaturdauer); selten verworfen (Duplikat).</li>
+</ul>
+<p>Die Daten entstehen also mit der Zeit — nach einigen Tagen Laufzeit hat die
+Demo eine glaubwürdige Historie. Stammdaten werden beim ersten Takt bei Bedarf
+angelegt (wie <i>DEMO: Stammdaten anlegen</i>).</p>
+<p><code>msg.force = true</code> ignoriert Arbeitszeit und Wahrscheinlichkeit
+für neue Tickets (zum Ausprobieren).</p>
+<h3>Ausgang</h3>
+<dl class="message-properties">
+ <dt>payload <span class="property-type">object</span></dt>
+ <dd><code>{ created: [...], changed: [...], open }</code> — was der Takt getan hat.</dd>
+</dl>
+</script>

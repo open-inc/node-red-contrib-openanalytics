@@ -1,0 +1,83 @@
+<script type="text/javascript" src="resources/@openinc/node-red-contrib-openservice/openservice-editor.js"></script>
+<script type="text/javascript">
+  RED.nodes.registerType("openservice-demo-maintenance", {
+    category: "open.SERVICE Demo",
+    color: "#f0a830",
+    defaults: {"name": {"value": ""}, "server": {"value": "", "type": "openinc-parse-config", "required": true}, "tenant": {"value": ""}, "technicians": {"value": ""}, "findingChance": {"value": "10"}, "oneOffChance": {"value": "2"}, "workingHoursOnly": {"value": true}},
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-flask",
+    paletteLabel: "DEMO Wartung",
+    label: function () {
+      return this.name || "DEMO: Wartungs-Simulation";
+    },
+    labelStyle: function () {
+      return this.name ? "node_label_italic" : "";
+    },
+    oneditprepare: function () {
+        OpenServiceEditor.picker("tenant", "tenant", {"tenantScoped": false});
+        OpenServiceEditor.picker("technicians", "user", {"multiple": true});
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="openservice-demo-maintenance">
+<div class="form-row">
+  <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+  <input type="text" id="node-input-name" placeholder="Name" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-server"><i class="fa fa-server"></i> Verbindung</label>
+  <input type="text" id="node-input-server">
+  <div class="form-tips">Parse-Verbindung aus <code>@openinc/node-red-contrib-openinc-parse</code>. Für die Auswahllisten muss sie deployt sein.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-tenant"><i class="fa fa-building"></i> Mandant</label>
+  <input type="text" id="node-input-tenant" style="width:70%">
+  <div class="form-tips">Pflicht mit Master-Key. Mit Session-Token gilt immer der Mandant des Benutzers.</div>
+</div>
+<div class="form-row">
+  <label for="node-input-technicians"><i class="fa fa-users"></i> Techniker</label>
+  <input type="text" id="node-input-technicians" style="width:70%">
+  <div class="form-tips">Pflicht: wer die Wartungen durchführt (performedBy).</div>
+</div>
+<div class="form-row">
+  <label for="node-input-findingChance"><i class="fa fa-search"></i> Befund je Durchführung (%)</label>
+  <input type="number" id="node-input-findingChance" style="width:70%">
+</div>
+<div class="form-row">
+  <label for="node-input-oneOffChance"><i class="fa fa-calendar-plus-o"></i> Zusätzlicher Einzeltermin je Takt (%)</label>
+  <input type="number" id="node-input-oneOffChance" style="width:70%">
+</div>
+<div class="form-row">
+  <label>&nbsp;</label>
+  <input type="checkbox" id="node-input-workingHoursOnly" style="display:inline-block;width:auto;vertical-align:top">
+  <label for="node-input-workingHoursOnly" style="width:auto"><i class="fa fa-clock-o"></i> Nur Mo–Fr, 6–22 Uhr</label>
+</div>
+</script>
+
+<script type="text/html" data-help-name="openservice-demo-maintenance">
+<p style="padding:6px;border-left:4px solid #f0a830;background:#fff7e6">
+<b>Erzeugt Demodaten.</b> Nur für Demo-Instanzen — nicht in einem produktiven
+Mandanten verwenden. Alles, was dieser Node anlegt, trägt die Herkunft
+<code>automation:demo:…</code> und wird im Frontend als „Demodaten“ markiert.</p>
+
+<p>Simuliert die <b>Durchführung der Demo-Wartungspläne</b>. Jede eingehende
+Nachricht ist ein <b>Takt</b> (z. B. alle 15 Minuten). Pro Takt:</p>
+<ul>
+ <li>jeder fällige Demo-Plan wird <b>durchgeführt</b> — je nach Plan pünktlich,
+ meist etwas spät oder unregelmäßig, damit die Prognose der Pläne
+ unterschiedliche Bilder zeigt. Das Protokoll nennt den erledigten Termin
+ (<code>occurrence</code>) und einen Techniker;</li>
+ <li>mit der eingestellten Wahrscheinlichkeit ergibt eine Durchführung einen
+ <b>Befund</b>: ein Folge-Ticket an der Maschine;</li>
+ <li>selten ein zusätzlicher <b>Einzeltermin</b> aus einer Vorlage (wie ihn
+ ein Alarm anlegen würde), der ein paar Tage später erledigt wird.</li>
+</ul>
+<p><code>msg.force = true</code> ignoriert die Arbeitszeit.</p>
+<h3>Ausgang</h3>
+<dl class="message-properties">
+ <dt>payload <span class="property-type">object</span></dt>
+ <dd><code>{ performed: [...], findings: [...], created: [...] }</code></dd>
+</dl>
+</script>
