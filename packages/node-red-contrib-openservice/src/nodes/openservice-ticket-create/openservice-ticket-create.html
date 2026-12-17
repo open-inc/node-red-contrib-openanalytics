@@ -103,12 +103,22 @@ Nummer, Berechtigungen und Benachrichtigungen.</p>
  <code>priority</code>, <code>assignedUserIds</code>, <code>assignedRoleIds</code>,
  <code>tagIds</code>, <code>startDate</code>, <code>dueDate</code>,
  <code>failureStart</code>, <code>failureEnd</code> (Ausfall, speist MTBF/MTTR),
- <code>downtime</code>, <code>estimatedDuration</code>, <code>actualDuration</code>
- (Minuten), <code>ticket</code> (Werte im Format des Ticketformulars),
- <code>sourceTags</code>, <code>origin</code>, <code>unique</code>.</dd>
+ <code>estimatedDuration</code>, <code>actualDuration</code> (Minuten),
+ <code>downtime</code>, <code>restriction</code>, <code>frequency</code>
+ (Stufen, siehe unten), <code>ticket</code> (Werte im Format des
+ Ticketformulars), <code>sourceTags</code>, <code>origin</code>,
+ <code>unique</code>.</dd>
  <dt class="optional">tenantId / actingUserId <span class="property-type">string</span></dt>
  <dd>Überschreiben Mandant bzw. handelnden Benutzer.</dd>
 </dl>
+<h3>Stufen</h3>
+<p><code>downtime</code> (Ausfallzeit), <code>restriction</code> (Einschränkung)
+und <code>frequency</code> (Häufigkeit) sind Werte von <b>0 bis 100</b> (Prozent),
+wie die Stufen des Ticketformulars — Standard für die Ausfallzeit: 0 Keine,
+25 Kurz, 50 Länger, 75 Anhaltend. <code>downtime</code> ist <b>keine Dauer</b>:
+Wie lange die Maschine stand, gehört in <code>failureStart</code>/<code>failureEnd</code>.
+Ein Wert außerhalb von 0–100 wird mit einem Fehler abgelehnt, das Ticket wird
+dann nicht angelegt.</p>
 <h3>Ausgang</h3>
 <dl class="message-properties">
  <dt>payload <span class="property-type">object</span></dt>

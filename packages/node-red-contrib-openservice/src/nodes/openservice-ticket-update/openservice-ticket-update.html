@@ -65,8 +65,11 @@ Mit Session-Token entscheidet die ACL des Tickets wie auf der Detailseite.</p>
  <code>statusId</code>/<code>statusCategory</code>, <code>title</code>,
  <code>description</code>, <code>appendDescription</code>, <code>priority</code>,
  <code>projectId</code>, <code>equipmentId</code>, <code>assignedUserIds</code>,
- <code>assignedRoleIds</code>, <code>tagIds</code>, Datumswerte, Dauern,
- <code>comment</code>, <code>authorName</code>.</dd>
+ <code>assignedRoleIds</code>, <code>tagIds</code>, Datumswerte, Dauern
+ (Minuten), die Stufen <code>downtime</code>, <code>restriction</code> und
+ <code>frequency</code> (jeweils 0–100, wie beim Anlegen; außerhalb davon
+ lehnt der Server den Aufruf ab), <code>comment</code>,
+ <code>authorName</code>.</dd>
 </dl>
 <h3>Ausgang</h3>
 <dl class="message-properties">
